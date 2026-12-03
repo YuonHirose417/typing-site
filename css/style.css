@@ -1,0 +1,205 @@
+:root {
+  --ink: #2b1d16;
+  --paper: #fbf3e4;
+  --cream: #f3e3c3;
+  --red: #b8312f;
+  --red-dark: #8e1f1d;
+  --wood: #a86b3c;
+  --wood-dark: #6f4122;
+  --gold: #e9b44c;
+  --green: #2f7a4f;
+  --muted: #7a6656;
+  --radius: 14px;
+}
+* { box-sizing: border-box; }
+html { scroll-behavior: smooth; }
+body {
+  margin: 0;
+  font-family: "M PLUS Rounded 1c", "Hiragino Maru Gothic ProN", "Meiryo", sans-serif;
+  color: var(--ink);
+  background: var(--paper);
+  background-image: radial-gradient(rgba(168,107,60,.08) 1px, transparent 1px);
+  background-size: 18px 18px;
+  line-height: 1.8;
+}
+a { color: var(--red); }
+
+/* ---------- ヘッダー・フッター ---------- */
+.site-header {
+  display: flex; align-items: center; justify-content: space-between;
+  max-width: 960px; margin: 0 auto; padding: 14px 20px;
+}
+.logo {
+  font-family: "Dela Gothic One", sans-serif; font-size: 28px; color: var(--red);
+  text-decoration: none; letter-spacing: .04em;
+}
+.logo span { font-family: inherit; font-size: 12px; color: var(--muted); margin-left: 8px; letter-spacing: .2em; }
+.site-header nav a, .site-footer nav a {
+  color: var(--ink); text-decoration: none; margin-left: 18px; font-weight: 700; font-size: 14px;
+}
+.site-header nav a:hover, .site-footer nav a:hover { color: var(--red); }
+.site-footer { text-align: center; padding: 32px 20px 40px; color: var(--muted); font-size: 13px; }
+.site-footer nav a { margin: 0 10px; }
+
+main { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+
+/* ---------- ゲーム枠 ---------- */
+.game {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  min-height: 460px;
+  background: linear-gradient(#3a241a, #2b1a12);
+  border-radius: var(--radius);
+  box-shadow: 0 14px 40px rgba(43,29,22,.25), inset 0 0 0 6px var(--wood-dark);
+  overflow: hidden;
+  color: var(--paper);
+}
+.screen { position: absolute; inset: 0; display: none; flex-direction: column; align-items: center; justify-content: center; padding: 24px; }
+.screen.is-active { display: flex; }
+
+/* タイトル */
+.noren { display: flex; gap: 6px; position: absolute; top: 0; left: 50%; transform: translateX(-50%); }
+.noren span {
+  display: grid; place-items: center; width: 62px; height: 92px;
+  background: var(--red); color: var(--paper);
+  font-family: "Dela Gothic One", sans-serif; font-size: 34px;
+  border-radius: 0 0 6px 6px; box-shadow: inset 0 -6px 0 var(--red-dark);
+  animation: sway 4s ease-in-out infinite; transform-origin: top center;
+}
+.noren span:nth-child(2) { animation-delay: .2s; }
+.noren span:nth-child(3) { animation-delay: .4s; }
+.noren span:nth-child(4) { animation-delay: .6s; }
+.noren span:nth-child(5) { animation-delay: .8s; background: var(--red-dark); }
+@keyframes sway { 50% { transform: rotate(1.5deg); } }
+.catch { margin: 96px 0 18px; font-size: 20px; font-weight: 800; text-align: center; line-height: 1.6; }
+.courses { display: flex; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.course {
+  position: relative; width: 150px; padding: 16px 10px 14px;
+  background: var(--cream); color: var(--ink); border: 0; border-radius: 12px;
+  box-shadow: 0 5px 0 var(--wood-dark); cursor: pointer; font-family: inherit;
+  display: flex; flex-direction: column; align-items: center; transition: transform .1s;
+}
+.course:hover { transform: translateY(-3px); }
+.course:active { transform: translateY(3px); box-shadow: 0 2px 0 var(--wood-dark); }
+.course.is-rec { background: var(--gold); }
+.c-badge { position: absolute; top: -10px; background: var(--red); color: #fff; font-size: 11px; padding: 0 8px; border-radius: 99px; }
+.c-name { font-family: "Dela Gothic One", sans-serif; font-size: 34px; line-height: 1.2; }
+.c-time { font-weight: 800; }
+.c-desc { font-size: 12px; color: var(--muted); }
+.course.is-rec .c-desc { color: var(--wood-dark); }
+.hint { margin-top: 18px; font-size: 13px; opacity: .8; }
+kbd { background: var(--cream); color: var(--ink); border-radius: 4px; padding: 0 5px; font-size: 12px; }
+.sound-toggle {
+  position: absolute; right: 14px; bottom: 14px; background: transparent; color: var(--cream);
+  border: 1px solid rgba(243,227,195,.5); border-radius: 99px; padding: 2px 12px; cursor: pointer; font-family: inherit; font-size: 12px;
+}
+.mobile-note { display: none; font-size: 12px; opacity: .8; }
+
+/* プレイ */
+.screen-play { justify-content: flex-start; padding: 14px 18px 20px; }
+.hud { display: flex; gap: 10px; width: 100%; }
+.hud-item { flex: 1; background: rgba(0,0,0,.25); border-radius: 10px; padding: 4px 12px; font-weight: 800; font-size: 20px; }
+.hud-label { display: block; font-size: 11px; font-weight: 400; opacity: .7; }
+.hud-score { flex: 1.4; color: var(--gold); }
+.timebar { width: 100%; height: 6px; background: rgba(0,0,0,.35); border-radius: 99px; margin: 10px 0; overflow: hidden; }
+.timebar-fill { height: 100%; background: var(--gold); transform-origin: left; }
+
+.lane { position: relative; width: 100%; height: 34%; min-height: 130px; overflow: hidden; }
+.counter {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 26px;
+  background: repeating-linear-gradient(90deg, var(--wood) 0 80px, #9a6033 80px 82px);
+  box-shadow: inset 0 4px 0 #c98a55;
+}
+.bowl { position: absolute; bottom: 14px; left: 0; width: 160px; will-change: transform; }
+.bowl svg { display: block; width: 100%; filter: drop-shadow(0 6px 4px rgba(0,0,0,.35)); }
+.bowl::before, .bowl::after {
+  content: ""; position: absolute; top: -26px; width: 8px; height: 30px; border-radius: 50%;
+  background: rgba(255,255,255,.25); filter: blur(3px); animation: steam 1.6s ease-in-out infinite;
+}
+.bowl::before { left: 52px; }
+.bowl::after { left: 92px; animation-delay: .8s; }
+@keyframes steam { 0% { opacity: 0; transform: translateY(8px) scaleY(.6); } 50% { opacity: 1; } 100% { opacity: 0; transform: translateY(-14px) scaleY(1.2); } }
+
+.flash { position: absolute; inset: 0; pointer-events: none; opacity: 0; }
+.flash.go { animation: fl .35s ease-out; }
+.flash.clear { background: radial-gradient(circle, rgba(233,180,76,.45), transparent 70%); }
+.flash.miss { background: rgba(184,49,47,.25); }
+.flash.lost { background: rgba(0,0,0,.35); }
+@keyframes fl { from { opacity: 1; } to { opacity: 0; } }
+
+.word { margin-top: 16px; text-align: center; width: 100%; }
+.word-disp { font-weight: 800; font-size: clamp(26px, 4.4vw, 40px); line-height: 1.3; }
+.word-kana { font-size: 15px; opacity: .7; }
+.word-roma {
+  margin-top: 8px; font-family: "Consolas", "Menlo", monospace; font-size: clamp(20px, 3vw, 28px);
+  letter-spacing: .06em; word-break: break-all;
+}
+.word-roma .typed { color: rgba(243,227,195,.35); }
+.word-roma .rest { color: var(--paper); }
+.ime-warn { margin-top: 10px; background: var(--red); padding: 4px 14px; border-radius: 99px; font-size: 13px; }
+
+/* リザルト */
+.screen-result { inset: 6px; border-radius: 9px; background: radial-gradient(circle at 50% 30%, #4a2e20, #2b1a12); }
+.r-title { margin: 0; font-size: 18px; opacity: .85; }
+.r-rank { margin: 6px 0 0; font-family: "Dela Gothic One", sans-serif; font-size: 30px; color: var(--gold); }
+.r-score { margin: 0; font-family: "Dela Gothic One", sans-serif; font-size: 56px; line-height: 1.2; }
+.r-score small { font-size: 20px; margin-left: 4px; }
+.r-best { margin: 0 0 10px; font-size: 13px; opacity: .8; }
+.r-best.is-new { color: var(--gold); opacity: 1; font-weight: 800; }
+.r-stats { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px 18px; margin: 0 0 18px; }
+.r-stats div { background: rgba(0,0,0,.25); border-radius: 10px; padding: 4px 14px; min-width: 140px; }
+.r-stats dt { font-size: 11px; opacity: .7; }
+.r-stats dd { margin: 0; font-weight: 800; font-size: 18px; }
+.r-actions { display: flex; gap: 10px; flex-wrap: wrap; justify-content: center; }
+.btn {
+  background: var(--gold); color: var(--ink); border: 0; border-radius: 99px; padding: 10px 22px;
+  font-weight: 800; font-family: inherit; font-size: 15px; cursor: pointer; text-decoration: none;
+  box-shadow: 0 4px 0 var(--wood-dark);
+}
+.btn-sub { background: var(--cream); }
+.btn-x { background: #111; color: #fff; box-shadow: 0 4px 0 #000; }
+
+/* ---------- 広告枠（中身が空なら非表示） ---------- */
+.ad-slot { margin: 28px auto; text-align: center; min-height: 0; }
+.ad-slot:empty { display: none; }
+
+/* ---------- 本文 ---------- */
+.content {
+  background: #fff; border-radius: var(--radius); padding: 28px 32px; margin: 28px 0;
+  box-shadow: 0 2px 0 rgba(43,29,22,.08);
+}
+.content h1 { font-size: 26px; line-height: 1.5; margin-top: 0; }
+.content h2 { font-size: 22px; border-left: 6px solid var(--red); padding-left: 12px; margin-top: 0; }
+.content h3 { font-size: 17px; margin-top: 26px; }
+.content code { background: var(--cream); padding: 1px 6px; border-radius: 4px; }
+.content .more { text-align: right; font-weight: 700; }
+.content table { border-collapse: collapse; width: 100%; }
+.content th, .content td { border: 1px solid #e6d7bd; padding: 6px 10px; text-align: left; }
+.content th { background: var(--cream); }
+.breadcrumb { font-size: 13px; color: var(--muted); margin: 10px 0 0; }
+.breadcrumb a { color: var(--muted); }
+.article-list { list-style: none; padding: 0; }
+.article-list li { border-bottom: 1px dashed #e6d7bd; padding: 12px 0; }
+.article-list a { font-weight: 800; font-size: 17px; text-decoration: none; }
+.article-list p { margin: 4px 0 0; font-size: 14px; color: var(--muted); }
+.updated { font-size: 13px; color: var(--muted); }
+
+/* ---------- スマホ ---------- */
+@media (max-width: 680px) {
+  .site-header { flex-direction: column; gap: 4px; }
+  .site-header nav a { margin: 0 8px; }
+  .game { aspect-ratio: auto; min-height: 560px; }
+  .noren span { width: 48px; height: 68px; font-size: 24px; }
+  .catch { margin-top: 80px; font-size: 17px; }
+  .course { width: 104px; }
+  .c-desc { font-size: 10px; line-height: 1.5; }
+  .c-name { font-size: 26px; }
+  .mobile-note { display: block; margin-top: 8px; }
+  .hud-item { font-size: 16px; padding: 4px 8px; }
+  .r-stats { grid-template-columns: repeat(2, 1fr); }
+  .r-stats div { min-width: 0; }
+  .content { padding: 20px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .noren span, .bowl::before, .bowl::after { animation: none; }
+}

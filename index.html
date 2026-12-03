@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ラーメン打（らーめんだ）｜ラーメン屋のタイピングゲーム 無料・登録不要</title>
+<meta name="description" content="流れてくるラーメンを、ローマ字タイピングで次々に完食していく無料のタイピングゲーム。登録不要、ブラウザですぐ遊べます。並・大盛・特盛の3コース。">
+<meta property="og:title" content="ラーメン打（らーめんだ）｜ラーメン屋のタイピングゲーム">
+<meta property="og:description" content="流れてくるラーメンをタイピングで完食しよう。無料・登録不要。">
+<meta property="og:type" content="website">
+<meta name="twitter:card" content="summary">
+<link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Dela+Gothic+One&family=M+PLUS+Rounded+1c:wght@400;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+<header class="site-header">
+  <a class="logo" href="./">ラーメン打<span>らーめんだ</span></a>
+  <nav>
+    <a href="#howto">遊び方</a>
+    <a href="column/">コラム</a>
+    <a href="about.html">運営者情報</a>
+  </nav>
+</header>
+
+<main>
+  <section class="game" id="game" aria-label="タイピングゲーム">
+    <!-- タイトル画面 -->
+    <div class="screen screen-title is-active" id="screen-title">
+      <div class="noren"><span>ラ</span><span>ー</span><span>メ</span><span>ン</span><span>打</span></div>
+      <p class="catch">流れてくるラーメンを、<br>タイピングで完食せよ。</p>
+      <div class="courses">
+        <button class="course" data-course="nami">
+          <span class="c-name">並</span><span class="c-time">60秒</span><span class="c-desc">短めの言葉中心</span>
+        </button>
+        <button class="course is-rec" data-course="oomori">
+          <span class="c-badge">おすすめ</span>
+          <span class="c-name">大盛</span><span class="c-time">90秒</span><span class="c-desc">いろいろな長さ</span>
+        </button>
+        <button class="course" data-course="tokumori">
+          <span class="c-name">特盛</span><span class="c-time">120秒</span><span class="c-desc">長文・ことわざも</span>
+        </button>
+      </div>
+      <p class="hint">半角英数（IMEオフ）で遊んでね ／ <kbd>Esc</kbd>で中断</p>
+      <button class="sound-toggle" id="sound-toggle" aria-pressed="true">音 ON</button>
+      <p class="mobile-note">※キーボードのあるパソコンでの利用をおすすめします</p>
+    </div>
+
+    <!-- プレイ画面 -->
+    <div class="screen screen-play" id="screen-play">
+      <div class="hud">
+        <div class="hud-item"><span class="hud-label">残り</span><span id="hud-time">60</span>秒</div>
+        <div class="hud-item"><span class="hud-label">完食</span><span id="hud-bowls">0</span>杯</div>
+        <div class="hud-item"><span class="hud-label">コンボ</span><span id="hud-combo">0</span></div>
+        <div class="hud-item hud-score"><span class="hud-label">スコア</span><span id="hud-score">0</span></div>
+      </div>
+      <div class="timebar"><div class="timebar-fill" id="timebar"></div></div>
+      <div class="lane" id="lane">
+        <div class="bowl" id="bowl">
+          <svg viewBox="0 0 120 80" aria-hidden="true">
+            <ellipse cx="60" cy="30" rx="54" ry="14" fill="#f3d9a4"/>
+            <path d="M14 30 Q60 44 106 30" stroke="#e9b44c" stroke-width="3" fill="none"/>
+            <path d="M24 28 Q40 22 56 30 T88 28" stroke="#f7e3a1" stroke-width="3" fill="none"/>
+            <path d="M28 33 Q44 27 60 34 T94 31" stroke="#f7e3a1" stroke-width="3" fill="none"/>
+            <circle cx="40" cy="26" r="8" fill="#fff6e0" stroke="#e78fa2" stroke-width="2"/>
+            <path d="M36 26 q4 -5 8 0 q-4 5 -8 0" stroke="#e78fa2" stroke-width="1.5" fill="none"/>
+            <rect x="70" y="12" width="14" height="20" rx="2" fill="#1f3a2e" transform="rotate(12 77 22)"/>
+            <ellipse cx="62" cy="24" rx="7" ry="5" fill="#f6c35b"/><ellipse cx="62" cy="24" rx="3.5" ry="2.5" fill="#e9862b"/>
+            <path d="M6 30 Q12 74 60 76 Q108 74 114 30 Z" fill="#b8312f"/>
+            <path d="M14 46 H106" stroke="#fff2e0" stroke-width="2" stroke-dasharray="6 5"/>
+            <ellipse cx="60" cy="30" rx="54" ry="14" fill="none" stroke="#8e1f1d" stroke-width="3"/>
+          </svg>
+        </div>
+        <div class="counter"></div>
+        <div class="flash" id="flash"></div>
+      </div>
+      <div class="word">
+        <div class="word-disp" id="word-disp"></div>
+        <div class="word-kana" id="word-kana"></div>
+        <div class="word-roma" id="word-roma"><span class="typed"></span><span class="rest"></span></div>
+      </div>
+      <p class="ime-warn" id="ime-warn" hidden>日本語入力がONになっています。半角英数に切り替えてください。</p>
+    </div>
+
+    <!-- リザルト画面 -->
+    <div class="screen screen-result" id="screen-result">
+      <h2 class="r-title"><span id="r-course"></span>コース 結果</h2>
+      <p class="r-rank" id="r-rank"></p>
+      <p class="r-score"><span id="r-score">0</span><small>点</small></p>
+      <p class="r-best" id="r-best"></p>
+      <dl class="r-stats">
+        <div><dt>完食</dt><dd id="r-bowls"></dd></div>
+        <div><dt>流れた</dt><dd id="r-missed"></dd></div>
+        <div><dt>正しく打ったキー</dt><dd id="r-keys"></dd></div>
+        <div><dt>ミスタイプ</dt><dd id="r-miss"></dd></div>
+        <div><dt>正確率</dt><dd id="r-acc"></dd></div>
+        <div><dt>平均速度</dt><dd id="r-speed"></dd></div>
+      </dl>
+      <div class="r-actions">
+        <button class="btn" id="btn-retry">もう一度（Space）</button>
+        <button class="btn btn-sub" id="btn-menu">コース選択へ</button>
+        <a class="btn btn-x" id="btn-share" target="_blank" rel="noopener">結果をXでポスト</a>
+      </div>
+    </div>
+  </section>
+
+  <!-- 広告枠1：ゲームの下（ゲーム画面とは離して配置） -->
+  <div class="ad-slot" id="ad-1">
+    <!-- ここに忍者AdMaxの広告コードを貼る（例：レスポンシブ／横長バナー） -->
+  </div>
+
+  <section class="content" id="howto">
+    <h2>遊び方</h2>
+    <ol>
+      <li>コース（並・大盛・特盛）を選ぶとスタートします。</li>
+      <li>右から流れてくるラーメンに書かれた言葉を、ローマ字で入力します。</li>
+      <li>ラーメンが左端に着く前に打ち終われば「完食」。間に合わないと流れていきます。</li>
+      <li>ミスせずに打ち続けるとコンボが増え、完食時のボーナスが大きくなります。</li>
+    </ol>
+    <h3>いろいろな打ち方に対応</h3>
+    <p>「し」は <code>shi</code> でも <code>si</code> でもOK。「つ」は <code>tsu</code> / <code>tu</code>、「ちゃ」は <code>cha</code> / <code>tya</code>、「ん」は次の文字によって <code>n</code> 1回でも進めます。画面のガイドは、あなたが打った方の綴りに合わせて切り替わります。</p>
+    <h3>ランクについて</h3>
+    <p>スコアに応じて「見習い」から「麺神」までの称号がつきます。各コースの自己ベストはこのブラウザに保存されます。</p>
+    <p class="more"><a href="column/">タイピングが速くなるコツはコラムへ →</a></p>
+  </section>
+
+  <!-- 広告枠2：コンテンツの下 -->
+  <div class="ad-slot" id="ad-2">
+    <!-- ここに忍者AdMaxの広告コードを貼る -->
+  </div>
+</main>
+
+<footer class="site-footer">
+  <nav>
+    <a href="about.html">運営者情報</a>
+    <a href="privacy.html">プライバシーポリシー</a>
+    <a href="contact.html">お問い合わせ</a>
+    <a href="column/">コラム</a>
+  </nav>
+  <p>© 2026 ラーメン打</p>
+</footer>
+
+<script src="js/romaji.js"></script>
+<script src="js/words.js"></script>
+<script src="js/game.js"></script>
+</body>
+</html>
