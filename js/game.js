@@ -2,15 +2,30 @@
   'use strict';
 
   const COURSES = {
-    nami:     { name: '並',   time: 60,  pools: ['short', 'short', 'mid'],         speed: 0.50 },
-    oomori:   { name: '大盛', time: 90,  pools: ['short', 'mid', 'mid', 'long'],  speed: 0.44 },
-    tokumori: { name: '特盛', time: 120, pools: ['mid', 'long', 'long'],           speed: 0.38 },
+    // ticket = 食べ放題チケット代。出題リストで試算し、ミスなし毎秒4打でほぼ元が取れる金額にしている
+    nami:     { name: '並',   time: 60,  ticket: 14000, pools: ['short', 'short', 'mid'],        speed: 0.50 },
+    oomori:   { name: '大盛', time: 90,  ticket: 19000, pools: ['short', 'mid', 'mid', 'long'], speed: 0.44 },
+    tokumori: { name: '特盛', time: 120, ticket: 23000, pools: ['mid', 'long', 'long'],          speed: 0.38 },
   };
 
+  // 1杯の値段（言葉の長さで決まる）
+  const PRICE = { short: 500, mid: 800, long: 1200 };
+
+  // ミスなしで打ち続けたときのトッピングサービス（1杯ごとに加算）
+  function topping(combo) {
+    if (combo >= 50) return { name: 'チャーシュー増し', yen: 200 };
+    if (combo >= 30) return { name: '味玉サービス', yen: 100 };
+    if (combo >= 10) return { name: 'ねぎ増し', yen: 50 };
+    return null;
+  }
+
+  // 称号：食べた金額 ÷ チケット代 で判定
   const RANKS = [
-    [0, '見習い'], [1500, '皿洗い'], [3500, '麺上げ担当'], [6000, '仕込み番'],
-    [9000, '副店長'], [13000, '店主'], [18000, '名店の店主'], [25000, '麺神'],
+    [0, '見習い'], [0.3, '皿洗い'], [0.5, '麺上げ担当'], [0.75, '仕込み番'],
+    [1.0, '常連さん'], [1.25, '店主も驚く客'], [1.5, '大食い名人'], [2.0, '麺神'],
   ];
+
+  function yen(n) { return n.toLocaleString() + '円'; }
 
   const $ = function (id) { return document.getElementById(id); };
   const screens = { title: $('screen-title'), play: $('screen-play'), result: $('screen-result') };
@@ -85,6 +100,7 @@
     }
     state.recent.push(w[1]);
     if (state.recent.length > 40) state.recent.shift();
+    state.wordPrice = PRICE[key];
     return w;
   }
 
@@ -97,6 +113,7 @@
     state.bowlStart = performance.now();
     $('word-disp').textContent = w[0];
     $('word-kana').textContent = w[1];
+    $('price-tag').textContent = yen(state.wordPrice);
     renderRoma();
   }
 
@@ -111,7 +128,7 @@
     lastCourse = key;
     state = {
       course: course, key: key, recent: [],
-      score: 0, bowls: 0, lost: 0, keys: 0, miss: 0, combo: 0, maxCombo: 0,
+      eaten: 0, bowls: 0, lost: 0, keys: 0, miss: 0, combo: 0, maxCombo: 0,
       startAt: performance.now(), endAt: performance.now() + course.time * 1000,
       typingMs: 0, running: true,
     };
@@ -125,7 +142,15 @@
   function updateHud() {
     $('hud-bowls').textContent = state.bowls;
     $('hud-combo').textContent = state.combo;
-    $('hud-score').textContent = state.score.toLocaleString();
+    $('hud-score').textContent = yen(state.eaten);
+  }
+
+  function popGain(text) {
+    const g = $('gain');
+    g.textContent = text;
+    g.classList.remove('go');
+    void g.offsetWidth;
+    g.classList.add('go');
   }
 
   function flash(cls) {
@@ -197,12 +222,13 @@
     state.keys++;
     state.combo++;
     state.maxCombo = Math.max(state.maxCombo, state.combo);
-    state.score += 10;
     sfx.key();
     if (r === 'done') {
-      const mult = Math.min(2, 1 + Math.floor(state.combo / 10) * 0.1);
-      state.score += Math.round(state.word[1].length * 30 * mult);
+      const t = topping(state.combo);
+      const gain = state.wordPrice + (t ? t.yen : 0);
+      state.eaten += gain;
       state.bowls++;
+      popGain('+' + yen(gain) + (t ? '（' + t.name + '）' : ''));
       sfx.clear();
       flash('clear');
       updateHud();
@@ -221,20 +247,24 @@
     const total = s.keys + s.miss;
     const acc = total ? (s.keys / total) * 100 : 0;
     const speed = s.keys / sec;
+    const ratio = s.eaten / s.course.ticket;
     let rank = RANKS[0][1];
-    // 称号はコースの長さに左右されないよう、60秒あたりのスコアで判定
-    const per60 = s.score * 60 / sec;
-    RANKS.forEach(function (r) { if (per60 >= r[0]) rank = r[1]; });
+    RANKS.forEach(function (r) { if (ratio >= r[0]) rank = r[1]; });
+    const diff = s.eaten - s.course.ticket;
+    const verdict = diff >= 0 ? yen(diff) + ' お得！' : yen(-diff) + ' 損…';
 
-    const bestKey = 'ramenda-best-' + s.key;
+    const bestKey = 'ramenda-yen-best-' + s.key;
     const prev = parseInt(store.get(bestKey) || '0', 10);
-    const isNew = s.score > prev;
-    if (isNew) store.set(bestKey, String(s.score));
+    const isNew = s.eaten > prev;
+    if (isNew) store.set(bestKey, String(s.eaten));
 
     $('r-course').textContent = s.course.name;
     $('r-rank').textContent = '称号：' + rank;
-    $('r-score').textContent = s.score.toLocaleString();
-    $('r-best').textContent = isNew ? '自己ベスト更新！' : '自己ベスト ' + prev.toLocaleString() + ' 点';
+    $('r-score').textContent = s.eaten.toLocaleString();
+    $('r-ticket').textContent = 'チケット代 ' + yen(s.course.ticket) + ' → ';
+    $('r-verdict').textContent = verdict;
+    $('r-verdict').className = diff >= 0 ? 'is-plus' : 'is-minus';
+    $('r-best').textContent = isNew ? '自己ベスト更新！' : '自己ベスト ' + yen(prev) + '分';
     $('r-best').classList.toggle('is-new', isNew);
     $('r-bowls').textContent = s.bowls + ' 杯';
     $('r-missed').textContent = s.lost + ' 杯';
@@ -243,8 +273,8 @@
     $('r-acc').textContent = acc.toFixed(1) + ' %';
     $('r-speed').textContent = speed.toFixed(1) + ' 回/秒';
 
-    const text = 'ラーメン打【' + s.course.name + 'コース】で' + s.score.toLocaleString() + '点！ 称号「' + rank + '」 ' +
-      s.bowls + '杯完食（正確率' + acc.toFixed(1) + '%）';
+    const text = 'ラーメン打【' + s.course.name + 'コース ' + yen(s.course.ticket) + '】で' + s.bowls + '杯・' +
+      yen(s.eaten) + '分を完食！ ' + verdict + ' 称号「' + rank + '」';
     const url = location.origin + location.pathname;
     $('btn-share').href = 'https://twitter.com/intent/tweet?text=' + encodeURIComponent(text) +
       '&url=' + encodeURIComponent(url) + '&hashtags=' + encodeURIComponent('ラーメン打');
